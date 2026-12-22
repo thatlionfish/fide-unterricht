@@ -1,0 +1,49 @@
+/* Lehrerseite: gleiche Farben, aber sandfarbene Kopfzeile, damit man sie nie mit dem weissen Schülerfenster verwechselt. */
+.lehrkraft { background: var(--hell); }
+#app { min-height: 100vh; }
+.drin #app { height: 100vh; display: grid; grid-template: auto minmax(0, 1fr) / 13rem minmax(0, 1fr) 21rem; padding-bottom: 1rem; }
+.lehrkraft header { grid-column: 1 / -1; background: var(--ton); display: flex; align-items: center; gap: .8rem 1.2rem; padding: .6rem 1.5rem; flex-wrap: wrap; min-height: 3.6rem; }
+.lehrer { font-weight: 700; } .status { color: var(--text); }
+.uhr { margin-left: auto; font-variant-numeric: tabular-nums; }
+.lehrkraft nav { padding: 1.5rem 1rem; overflow: auto; display: flex; flex-direction: column; gap: 1.4rem; }
+.titel { margin: 0 .8rem; font-weight: 700; } .titel small { display: block; font-weight: 500; }
+nav ol { list-style: none; margin: 0; padding: 0; } nav li button { width: 100%; text-align: left; border-color: transparent; background: none; padding: .45em .8em; }
+nav li .aktiv, [aria-pressed=true], .reihe .aktiv, .dialogzeile .aktiv { background: var(--ton); border-color: var(--ton); font-weight: 700; }
+nav li .aktiv:hover:not(:disabled), [aria-pressed=true]:hover:not(:disabled) { background: var(--ton); }
+.modus { display: flex; gap: .4rem; } .modus button { flex: 1; padding: .4em .3em; }
+.person { display: grid; gap: .2rem; } input, textarea, select { background: var(--weiss); border: 1px solid var(--linie); border-radius: 14px; padding: .5em .9em; width: 100%; }
+.leise { border: 0; background: none; text-align: left; color: var(--leise); padding: 0 .8rem; } .leise:hover:not(:disabled) { background: none; text-decoration: underline; }
+.haupt { background: var(--ton); border-color: var(--ton); font-weight: 700; } header .haupt { background: var(--weiss); }
+
+/* Inhalt: links steht immer, was es ist, rechts der Text. Was du vorliest, ist grösser. */
+.inhalt { background: var(--weiss); padding: 2.2rem clamp(1.3rem, 3.5vw, 3.4rem) 4rem; overflow: auto; border-radius: 28px; margin-top: 1rem; }
+.inhalt h2 { margin-bottom: .8rem; } .bewerten h2 { font-size: var(--mittel); margin-bottom: .8rem; }
+.block { padding: 1.5rem 0; max-width: 54rem; } .block + .block { border-top: 1px solid var(--linie); }
+.punkt { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .2rem 1.4rem; align-items: baseline; padding: .4rem 0; }
+.name { color: var(--leise); }
+.sprich { font-size: var(--mittel); line-height: 1.45; margin: 0; } .punkt p { margin: 0; } .punkt ul { margin: 0; padding-left: 1.1rem; }
+details { margin-top: .4rem; } summary { cursor: pointer; color: var(--leise); }
+.reihe { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; } .reihe small { flex: 1 1 14rem; } .punkt * + .reihe, .reihe + ul { margin-top: .6rem; }
+.meldung { background: var(--ton); padding: .7rem 1rem; border-radius: 10px; margin: 0 0 1rem; }
+.dialogzeile { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr) auto; gap: 1.2rem; align-items: start; padding: .5rem 0; } .dialogzeile button { padding: .2em .8em; }
+.wahl { display: grid; grid-template-columns: repeat(3, minmax(0, 10rem)); gap: .7rem; } .wahl button { padding: .6rem; border-radius: 18px; } .wahl img, .wahl svg { display: block; width: 100%; aspect-ratio: 16/10; object-fit: contain; } .wahl img { mix-blend-mode: multiply; }
+.wahl .richtig { border-color: var(--text); box-shadow: 0 0 0 1px var(--text); }
+
+.bewerten { padding: 1.8rem 1.4rem 3rem; overflow: auto; }
+.skala { border-top: 1px solid var(--linie); } .skala:last-of-type { border-bottom: 1px solid var(--linie); margin-bottom: 1.5rem; }
+.kopf { width: 100%; display: flex; justify-content: space-between; border: 0; border-radius: 0; background: none; padding: .7rem .2rem; } .kopf span:last-child { color: var(--leise); }
+.kopf[aria-expanded=true] { font-weight: 700; } .kopf[aria-expanded=true] span:last-child { font-weight: 500; }
+.stufen { display: grid; gap: .3rem; padding-bottom: .9rem; } .stufen button { border-radius: 14px; border-color: transparent; display: grid; grid-template-columns: 1.2rem 1fr; gap: .4rem; text-align: left; line-height: 1.35; padding: .5em .7em; }
+.notiz { display: grid; gap: .3rem; }
+.felder { display: grid; grid-template-columns: 1fr 1fr; gap: .8rem; } .felder label { color: var(--leise); } .felder textarea { color: var(--text); }
+.vorschau { margin: 0; white-space: pre-wrap; background: var(--hell); padding: 1rem; border-radius: 10px; }
+.tor { max-width: 24rem; margin: 0 auto; padding: 18vh 1rem 0; display: grid; gap: .9rem; } .tor p { margin: 0; }
+
+@media (max-width: 1080px) {
+  .drin #app { grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 18rem; }
+  .lehrkraft nav { grid-column: 1 / -1; flex-flow: row wrap; align-items: center; gap: .5rem 1rem; padding: .8rem 1.2rem; overflow: visible; }
+  nav ol { display: flex; flex-wrap: wrap; order: 1; width: 100%; } nav li button { width: auto; }
+  .titel { margin: 0 auto 0 .8rem; } .titel small { display: inline; margin-left: .6rem; }
+  .modus button { padding: .4em 1em; } .person { grid-template-columns: auto 6rem; align-items: center; gap: .5rem; } .person small { display: none; }
+}
+@media (max-width: 720px) { .drin #app { height: auto; display: block; } .inhalt, .bewerten { overflow: visible; } .punkt, .dialogzeile { grid-template-columns: 1fr; gap: .1rem; } }
