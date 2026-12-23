@@ -5,7 +5,7 @@
   --weiss: #fbf6ec; --hell: #f1e8d9; --linie: #e2d5c0; --ton: #e3d2b8; --text: #51433a; --leise: #6d5e52;
   --klein: 1rem; --mittel: 1.3rem; --gross: 2rem;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: var(--ton) transparent; }
 html, body { margin: 0; min-height: 100%; }
 body { background: var(--weiss); color: var(--text); font: 500 var(--klein)/1.55 Nunito, sans-serif; }
 h1, h2 { font-size: var(--gross); font-weight: 700; line-height: 1.2; letter-spacing: -.015em; margin: 0; }
@@ -22,6 +22,10 @@ small, .unter { color: var(--leise); }
 .live main { min-height: 100vh; display: grid; place-items: center; padding: 3vmin; }
 .start { font-size: var(--gross); padding: .6em 1.3em; background: var(--ton); border-color: var(--ton); }
 .gross { display: block; width: 100%; max-width: 100%; max-height: 94vh; object-fit: contain; mix-blend-mode: multiply; }
+/* Eingeblendete Frage oder Text: steht unter dem Bild, das Bild macht Platz. */
+.mittext { width: 100%; max-height: 94vh; display: flex; flex-direction: column; align-items: center; gap: 3vmin; }
+.mittext > .gross { flex: 0 1 auto; min-height: 0; } .mittext > .auswahl, .mittext > .nurhoeren { flex: none; }
+.text { flex: none; font-size: var(--gross); line-height: 1.4; margin: 0; max-width: min(100%, 34em); padding: .6em 1em; background: var(--hell); border-radius: 24px; text-wrap: pretty; }
 .auswahl { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3vmin; width: min(100%, 1500px); }
 .auswahl figure { margin: 0; text-align: center; background: var(--hell); border-radius: 24px; padding: 1.5vmin; }
 .auswahl img, .auswahl svg { display: block; width: 100%; aspect-ratio: 16/10; object-fit: contain; } .auswahl img { mix-blend-mode: multiply; }

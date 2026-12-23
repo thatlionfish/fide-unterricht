@@ -20,7 +20,10 @@ nav li .aktiv:hover:not(:disabled), [aria-pressed=true]:hover:not(:disabled) { b
 .inhalt h2 { margin-bottom: .8rem; } .bewerten h2 { font-size: var(--mittel); margin-bottom: .8rem; }
 .block { padding: 1.5rem 0; max-width: 54rem; } .block + .block { border-top: 1px solid var(--linie); }
 .punkt { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: .2rem 1.4rem; align-items: baseline; padding: .4rem 0; }
+
 .name { color: var(--leise); }
+.zeile { display: flex; align-items: baseline; gap: 1rem; } .zeile > p { flex: 1; } .zeile + .zeile { margin-top: .3rem; }
+.zeig { flex: none; padding: .1em .8em; color: var(--leise); } .zeig.an { background: var(--ton); border-color: var(--ton); color: var(--text); font-weight: 700; }
 .sprich { font-size: var(--mittel); line-height: 1.45; margin: 0; } .punkt p { margin: 0; } .punkt ul { margin: 0; padding-left: 1.1rem; }
 details { margin-top: .4rem; } summary { cursor: pointer; color: var(--leise); }
 .reihe { display: flex; flex-wrap: wrap; gap: .6rem; align-items: center; } .reihe small { flex: 1 1 14rem; } .punkt * + .reihe, .reihe + ul { margin-top: .6rem; }

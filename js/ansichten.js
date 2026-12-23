@@ -1,4 +1,4 @@
-// Alles, was Schülerinnen und Schüler sehen. Hier stehen nie Fragen oder Lösungen.
+// Alles, was Schülerinnen und Schüler sehen. Fragen und Texte kommen nur, wenn die Lehrperson sie beim Üben einblendet.
 import { el } from './el.js';
 import { zeichne } from './bilder.js';
 
@@ -23,5 +23,7 @@ const themen = (u, { gewaehlt }) => el('div.themen', u.themen.map((t, i) =>
 /** z = {art, …} → Element. Unbekanntes ergibt eine ruhige leere Seite. */
 export function zeige(z, u) {
   const f = { wortschatz, redemittel: (a, b) => redemittel(a, b.nur), dialog, bild, auswahl, nurhoeren: nurHoeren, themen }[z?.art];
-  return f ? f(u, z) : el('div.leer');
+  const sicht = f && f(u, z);
+  if (z?.text) return el('div.mittext', sicht, el('p.text', { 'aria-live': 'polite' }, z.text));
+  return sicht || el('div.leer');
 }
