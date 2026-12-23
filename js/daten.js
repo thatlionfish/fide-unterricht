@@ -49,13 +49,12 @@ export const lehrerSchluessel = async passwort => {
 
 /** Alle Übungen mit Fragen und Lösungen. Nur mit dem Lehrerpasswort lesbar. */
 export async function oeffneAlsLehrer(kek) {
-  const v = await ladeVerzeichnis(), aus = [];
-  for (const e of v.uebungen) {
+  const v = await ladeVerzeichnis();
+  return Promise.all(v.uebungen.map(async e => {
     const s = alsJson(await oeffnen(vonB64(kek), vonB64(e.lehrer), `${e.id}/lehrer-zugang`));
     const l = alsJson(await oeffnen(vonB64(s.lehrer), await hole(e.id, e.lehrerdatei), `${e.id}/lehrer`));
-    aus.push({ id: e.id, code: s.code, schluessel: s.schueler, lehrer: l, schueler: await ladeUebung(e.id, s.schueler) });
-  }
-  return aus;
+    return { id: e.id, code: s.code, schluessel: s.schueler, lehrer: l, schueler: await ladeUebung(e.id, s.schueler) };
+  }));
 }
 
 const FACH = 'fide.freigaben';

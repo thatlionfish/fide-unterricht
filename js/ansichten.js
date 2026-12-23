@@ -10,6 +10,7 @@ const dialog = (u, { zeile, spiele } = {}) => el('section.blatt.dialog', el('h2'
   u.einstieg.dialog.zeilen.map((z, i) => el(`p.${i === zeile ? 'an' : 'zeile'}`, el('span.wer', z.wer),
     spiele ? el('button.satz', { type: 'button', onclick: () => spiele(z.ton) }, z.text) : el('span', z.text))));
 function bild(u) {
+  if (!u.bild) return el('div.leer');
   const b = el('img.gross', { alt: 'Bild zum Beschreiben' });
   u.medium(u.bild).then(a => { b.src = a; }, () => { b.alt = 'Das Bild konnte nicht geladen werden.'; });
   return b;

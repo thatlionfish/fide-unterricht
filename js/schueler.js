@@ -69,8 +69,8 @@ async function uebungsseite(id) {
   setze(el('article.zuhause',
     el('button.zurueck', { type: 'button', onclick: () => { ton.pause(); start(); } }, 'Alle Übungen'),
     el('h1', u.titel), el('p.unter', u.untertitel),
-    zeige({ art: 'wortschatz' }, u), zeige({ art: 'redemittel' }, u), zeige({ art: 'dialog', spiele }, u),
-    el('section.blatt', el('h2', 'Bild'), zeige({ art: 'bild' }, u)),
+    zeige({ art: 'wortschatz' }, u), zeige({ art: 'redemittel' }, u), u.einstieg.dialog && zeige({ art: 'dialog', spiele }, u),
+    u.bild && el('section.blatt', el('h2', 'Bild'), zeige({ art: 'bild' }, u)),
     hoer.length ? el('section.blatt', el('h2', 'Hören'), hoer) : null));
   scrollTo(0, 0);
 }

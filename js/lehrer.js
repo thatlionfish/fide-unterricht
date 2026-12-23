@@ -96,7 +96,7 @@ function hoerteil(niveau) {
         h.bilder && zeigen('Bilder zeigen', auf),
         h.ton.length ? (an ? knopf('Stopp', stopp, 'aktiv') : el('button.haupt', { type: 'button', disabled: zuviel,
           onclick: () => { if (ansicht.nr !== i) ansicht = auf; sende('zeige', { ansicht, uebung: paket() }); spiele(h.ton[(kuerzel.length + i) % h.ton.length], i); } }, 'Abspielen')) : null,
-        el('small', h.ton.length ? (mal ? `${mal}-mal gehört` : 'noch nicht gehört') : 'Aufnahme fehlt noch. Zeig die Bilder und lies den Text vor.'))),
+        el('small', h.ton.length ? (mal ? `${mal}-mal gehört` : 'noch nicht gehört') : h.bilder ? 'Aufnahme fehlt noch. Zeig die Bilder und lies den Text vor.' : 'Aufnahme fehlt noch. Lies den Text vor.'))),
       punkt('Text', mitKnopf(h.text, undefined, auf, auf)), punkt('Lösung', h.antwort), punkt('Falle', h.falle),
       h.bilder ? punkt('Antwort', el('div.wahl', h.bilder.map((b, j) => el(`button${j === h.richtig ? '.richtig' : ''}`, { type: 'button',
         'aria-pressed': String(stand.wahl[i] === j), 'aria-label': `Antwort ${'abc'[j]} ${benennen(b)}`, onclick: () => setze(j === h.richtig ? 1 : 0, j) },
@@ -104,22 +104,25 @@ function hoerteil(niveau) {
         : punkt('Punkte', el('div.reihe', [0, 1, 2].map(p => el('button', { type: 'button', 'aria-pressed': String(stand.punkte[`h${i}`] === p), onclick: () => setze(p) }, p)), el('small', h.teil))));
   });
 }
+/** Fehlt das Bild noch, steht hier, was darauf zu sehen wäre. */
+const bildfehlt = () => !x.schueler.bild && block(punkt('Bild fehlt noch', el('p', 'Beschreib die Szene kurz mündlich, dann geht die Aufgabe trotzdem.'), mitKnopf(L().bild.szene)));
+const redegruppen = () => x.schueler.einstieg.redemittel.map(r => r.titel).filter(t => ['Verschieben', 'Nachfragen'].includes(t));
 const SCHRITTE = {
   einstieg: { name: 'Einstieg', start: () => ({ art: 'leer' }), punkte: [], inhalt: () => {
     const d = x.schueler.einstieg.dialog;
-    return [block(punkt('Zeigen', el('div.reihe', zeigen('Wortschatz', { art: 'wortschatz' }), zeigen('Redemittel', { art: 'redemittel' }), zeigen('Dialog', { art: 'dialog' })))),
-      block(d.zeilen.map((z, i) => el('div.dialogzeile', el('span.name', z.wer), el('span', z.text), knopf(laeuft?.ton === z.ton ? 'Stopp' : 'Abspielen', () => {
+    return [block(punkt('Zeigen', el('div.reihe', zeigen('Wortschatz', { art: 'wortschatz' }), zeigen('Redemittel', { art: 'redemittel' }), d && zeigen('Dialog', { art: 'dialog' })))),
+      d && block(d.zeilen.map((z, i) => el('div.dialogzeile', el('span.name', z.wer), el('span', z.text), knopf(laeuft?.ton === z.ton ? 'Stopp' : 'Abspielen', () => {
         if (laeuft?.ton === z.ton) return stopp();
         ansicht = { art: 'dialog', zeile: i }; sende('zeige', { ansicht, uebung: paket() }); spiele(z.ton); })))),
       block(punkt('Gut zu wissen', L().einstiegLehrer.map(t => el('p', t))))];
   } },
-  bild: { name: 'Bild', start: () => ({ art: 'bild' }), punkte: ['bild'], inhalt: () => [L().bild.fragen.map(frageblock), block(punkt('Beispiel', mitKnopf(L().bild.loesung)))] },
-  telefonat: { name: 'Telefonat', start: () => ({ art: 'bild' }), punkte: ['telefon'], inhalt: () => { const t = L().telefonat; return [
-    block(punkt('Aufgabe', frag(t.auftrag), el('details', { open: ansicht.text === t.auftragFrau }, el('summary', 'Variante für Frauen'), frag(t.auftragFrau)))),
+  bild: { name: 'Bild', start: () => ({ art: 'bild' }), punkte: ['bild'], inhalt: () => [bildfehlt(), L().bild.fragen.map(frageblock), block(punkt('Beispiel', mitKnopf(L().bild.loesung)))] },
+  telefonat: { name: 'Telefonat', start: () => ({ art: 'bild' }), punkte: ['telefon'], inhalt: () => { const t = L().telefonat; return [bildfehlt(),
+    block(punkt('Aufgabe', frag(t.auftrag), t.auftragFrau && el('details', { open: ansicht.text === t.auftragFrau }, el('summary', 'Variante für Frauen'), frag(t.auftragFrau)))),
     block(punkt('Deine Rolle', t.rolle), punkt('Abnehmen', frag(t.abnehmen)), t.schritte.map(s => punkt(s.was, frag(s.text)))),
     block(punkt('Geht', liste(t.termine.geht)), punkt('Geht nicht', liste(t.termine.gehtNicht))),
     block(punkt('Überraschung', frag(t.unerwartet[zufall % t.unerwartet.length]), el('div.reihe', knopf('Andere Nachfrage', () => { zufall++; male(); })))),
-    ueben(() => block(punkt('Hilfe', el('div.reihe', zeigen('Redemittel zeigen', { art: 'redemittel', nur: ['Verschieben', 'Nachfragen'] }), zeigen('Zurück zum Bild', { art: 'bild' })), liste(t.hilfe.slice(0, 2))))),
+    ueben(() => block(punkt('Hilfe', el('div.reihe', zeigen('Redemittel zeigen', { art: 'redemittel', nur: redegruppen() }), zeigen('Zurück zum Bild', { art: 'bild' })), liste(t.hilfe.slice(0, 2))))),
     block(punkt('Gelungen', liste(t.gelungen)))]; } },
   gespraech: { name: 'Drei Fragen', start: () => ({ art: 'leer' }), punkte: ['gespraech', 'a2wort', 'a2korrekt', 'a2fluss'], inhalt: () => L().gespraech.map(frageblock) },
   b1: { name: 'B1: Thema', start: themenAnsicht, punkte: ['b1f1', 'b1f2', 'b1f3', 'b1f4', 'b1wort', 'b1korrekt', 'b1fluss'], inhalt: () => [
@@ -127,7 +130,7 @@ const SCHRITTE = {
       onclick: () => { stand.thema = stand.thema === i ? null : i; sichern(); zeige(themenAnsicht()); } }, t.titel))))),
     stand.thema == null ? block(punkt('Danach', 'Klick das gewählte Thema an, dann erscheinen die vier Fragen.')) : L().b1.themen[stand.thema].fragen.map(frageblock)] },
   hoerenA2: { name: 'Hören A2', start: () => ({ art: 'leer' }), punkte: [], inhalt: () => [block(punkt('Ablauf', 'Situation, Frage, Aufnahme, Frage noch einmal. Ein zweites Mal hören ist erlaubt.')), hoerteil('A2')] },
-  hoerenB1: { name: 'Hören B1', start: () => ({ art: 'leer' }), punkte: [], inhalt: () => [block(punkt('Ablauf', 'Wie bei A2, aber ohne Bilder. Die Person antwortet frei.')), hoerteil('B1')] },
+  hoerenB1: { name: 'Hören B1', start: () => ({ art: 'leer' }), punkte: [], inhalt: () => [block(punkt('Ablauf', 'Situation, Frage, Aufnahme, Frage noch einmal. Ohne Bilder, die Person antwortet frei. Ein zweites Mal hören ist erlaubt.')), hoerteil('B1')] },
   ergebnis: { name: 'Ergebnis', start: () => ({ art: 'leer' }), punkte: [], inhalt: ergebnis },
 };
 function ergebnis() {
@@ -139,7 +142,7 @@ function ergebnis() {
     block(punkt('Niveau', sprich(e.niveau ? `ungefähr ${e.niveau}` : 'noch nicht vollständig'),
       el('p', e.niveau ? `${e.prozent.toLocaleString('de-CH')} %. A2 ab 43 %, B1 ab 79 %.` : `${e.offen.length} Bewertungen fehlen noch.`)),
       punkt('Sprechen A2', `${e.a2} von 18`), punkt('Sprechen B1', `${e.b1} von 24`), punkt('Hören', `${e.h} von ${e.hMax}`),
-      punkt('Hinweis', el('small', 'Annäherung, kein offizielles Resultat. Hier sind es 6 Hörtexte, in der Prüfung 12.'))),
+      punkt('Hinweis', el('small', `Annäherung, kein offizielles Resultat. ${L().hoeren.some(h => h.niveau === 'A2') ? 'Hier sind es 6 Hörtexte, in der Prüfung 12.' : 'Hier gibt es nur Hörtexte auf B1, in der Prüfung kommen 6 auf A2 dazu.'}`))),
     notizen.length > 0 && block(notizen.map(([s, t]) => punkt(SCHRITTE[s]?.name, t))),
     block(punkt('Feedback', el('div.felder', feld('stark1', 'Stärke 1'), feld('stark2', 'Stärke 2'), feld('gesagt', 'Gesagt'), feld('besser', 'Besser'), feld('naechst', 'Nächster Schritt')),
       el('div.reihe', knopf('Vorschlag aus der Bewertung', () => { const v = vorschlaege(stand.punkte);
@@ -181,8 +184,9 @@ function male() {
   const oben = document.querySelector('.inhalt')?.scrollTop ?? 0, seite = document.querySelector('.bewerten')?.scrollTop ?? 0, s = SCHRITTE[schritt];
   kopf = null; const h = el('header');
   wurzel.replaceChildren(h, el('nav', { 'aria-label': 'Ablauf' },
-    uebungen.length > 1 ? el('select', { 'aria-label': 'Übung', onchange: e => waehle(e.target.value) }, uebungen.map(u => el('option', { value: u.id, selected: u === x }, `${u.schueler.titel}, ${u.schueler.untertitel}`))) : el('p.titel', x.schueler.titel, el('small', x.schueler.untertitel)),
-    el('ol', Object.entries(SCHRITTE).map(([k, v]) => el('li', el(`button${k === schritt ? '.aktiv' : ''}`, { type: 'button', onclick: () => gehe(k), ...(k === schritt && { 'aria-current': 'step' }) }, v.name)))),
+    uebungen.length > 1 ? el('select', { 'aria-label': 'Übung', onchange: e => waehle(e.target.value) }, [...new Set(uebungen.map(u => u.schueler.titel))].map(t => el('optgroup', { label: t }, uebungen.filter(u => u.schueler.titel === t).map(u =>
+      el('option', { value: u.id, selected: u === x }, `${t}, ${u.schueler.untertitel}`))))) : el('p.titel', x.schueler.titel, el('small', x.schueler.untertitel)),
+    el('ol', Object.entries(SCHRITTE).filter(([k]) => k !== 'hoerenA2' || L().hoeren.some(h => h.niveau === 'A2')).map(([k, v]) => el('li', el(`button${k === schritt ? '.aktiv' : ''}`, { type: 'button', onclick: () => gehe(k), ...(k === schritt && { 'aria-current': 'step' }) }, v.name)))),
     el('div.modus', [['ueben', 'Üben'], ['pruefung', 'Prüfung']].map(([k, n]) => el('button', { type: 'button', 'aria-pressed': String(modus === k), onclick: () => { modus = k; gehoert = {}; if (k === 'pruefung' && ansicht.text) zeige(zurueck); else male(); } }, n))),
     el('label.person', 'Kürzel', el('input', { value: kuerzel, maxLength: 12, placeholder: 'z. B. M1', onchange: e => { kuerzel = e.target.value.trim(); localStorage.setItem('fide.kuerzel', JSON.stringify(kuerzel)); gehoert = {}; laden(); male(); } }), el('small', 'Bitte keinen vollen Namen.')),
     knopf('Bewertung löschen', () => { if (confirm(`Punkte und Notizen${kuerzel ? ` von ${kuerzel}` : ''} zu dieser Übung löschen?`)) { stand = leer(); gehoert = {}; offen = null; sichern(); male(); } }, 'leise')),
