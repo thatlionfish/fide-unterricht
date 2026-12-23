@@ -86,17 +86,27 @@ const frageblock = f => {
   return el('section.block.frage', punkt(f.art ?? 'Frage', frag(f.frage, dazu)),
     f.nachfragen && punkt('Nachfragen', f.nachfragen.map(n => mitKnopf(n, undefined, dazu))), ueben(() => f.hilfe && punkt('Hilfe', mitKnopf(f.hilfe, undefined, dazu))), punkt('Erwartet', f.erwartet));
 };
+/** Abspielen mit Zähler. nr ist der Platz im Hörteil oder 'lang'. */
+const aufnahme = (nr, ton, auf, fehlt) => { const an = laeuft?.hoer === nr, mal = gehoert[nr] ?? 0; return [
+  ton.length ? (an ? knopf('Stopp', stopp, 'aktiv') : el('button.haupt', { type: 'button', disabled: modus === 'pruefung' && mal >= 2,
+    onclick: () => { if (ansicht.nr !== nr) ansicht = auf; sende('zeige', { ansicht, uebung: paket() }); spiele(ton[(kuerzel.length + (+nr || 0)) % ton.length], nr); } }, 'Abspielen')) : null,
+  el('small', ton.length ? (mal ? `${mal}-mal gehört` : 'noch nicht gehört') : `Aufnahme fehlt noch. ${fehlt}`)]; };
+/** Training: längeres Gespräch mit mehreren Fragen. Gibt es bei fide nicht, zählt darum nie zur Bewertung. */
+function langteil() {
+  const g = L().lang, auf = { art: 'nurhoeren', nr: 'lang' };
+  return [block(punkt('Ablauf', 'Training, schwerer als fide: Ein so langes Gespräch kommt in der fide-Prüfung nicht vor und zählt nicht zum Ergebnis. Lies zuerst Situation und Fragen vor, dann das ganze Gespräch hören, dann antworten.')),
+    block(punkt('Situation', frag(g.situation, auf, auf)), punkt('Aufnahme', el('div.reihe', aufnahme('lang', g.ton, auf, 'Lies das Gespräch vor, mit einer Pause zwischen den Rollen.')))),
+    g.fragen.map((f, i) => el('section.block', punkt(`Frage ${i + 1}`, frag(f.frage, auf, auf)), punkt('Lösung', f.antwort))),
+    block(g.zeilen.map(z => el('div.dialogzeile', el('span.name', z.wer), mitKnopf(z.text, undefined, auf, auf))))];
+}
 function hoerteil(niveau) {
   return L().hoeren.map((h, i) => ({ h, i })).filter(o => o.h.niveau === niveau).map(({ h, i }) => {
-    const an = laeuft?.hoer === i, mal = gehoert[i] ?? 0, zuviel = modus === 'pruefung' && mal >= 2;
     const auf = h.bilder ? { art: 'auswahl', nr: i } : { art: 'nurhoeren', nr: i };
     const setze = (p, w) => { stand.punkte[`h${i}`] = p; if (w != null) stand.wahl[i] = w; sichern(); male(); };
     return el('section.block.hoertext', punkt('Situation', frag(h.situation, auf, auf)), punkt('Frage', frag(h.frage, auf, auf)),
       punkt('Aufnahme', el('div.reihe',
         h.bilder && zeigen('Bilder zeigen', auf),
-        h.ton.length ? (an ? knopf('Stopp', stopp, 'aktiv') : el('button.haupt', { type: 'button', disabled: zuviel,
-          onclick: () => { if (ansicht.nr !== i) ansicht = auf; sende('zeige', { ansicht, uebung: paket() }); spiele(h.ton[(kuerzel.length + i) % h.ton.length], i); } }, 'Abspielen')) : null,
-        el('small', h.ton.length ? (mal ? `${mal}-mal gehört` : 'noch nicht gehört') : h.bilder ? 'Aufnahme fehlt noch. Zeig die Bilder und lies den Text vor.' : 'Aufnahme fehlt noch. Lies den Text vor.'))),
+        aufnahme(i, h.ton, auf, h.bilder ? 'Zeig die Bilder und lies den Text vor.' : 'Lies den Text vor.'))),
       punkt('Text', mitKnopf(h.text, undefined, auf, auf)), punkt('Lösung', h.antwort), punkt('Falle', h.falle),
       h.bilder ? punkt('Antwort', el('div.wahl', h.bilder.map((b, j) => el(`button${j === h.richtig ? '.richtig' : ''}`, { type: 'button',
         'aria-pressed': String(stand.wahl[i] === j), 'aria-label': `Antwort ${'abc'[j]} ${benennen(b)}`, onclick: () => setze(j === h.richtig ? 1 : 0, j) },
@@ -131,8 +141,11 @@ const SCHRITTE = {
     stand.thema == null ? block(punkt('Danach', 'Klick das gewählte Thema an, dann erscheinen die vier Fragen.')) : L().b1.themen[stand.thema].fragen.map(frageblock)] },
   hoerenA2: { name: 'Hören A2', start: () => ({ art: 'leer' }), punkte: [], inhalt: () => [block(punkt('Ablauf', 'Situation, Frage, Aufnahme, Frage noch einmal. Ein zweites Mal hören ist erlaubt.')), hoerteil('A2')] },
   hoerenB1: { name: 'Hören B1', start: () => ({ art: 'leer' }), punkte: [], inhalt: () => [block(punkt('Ablauf', 'Situation, Frage, Aufnahme, Frage noch einmal. Ohne Bilder, die Person antwortet frei. Ein zweites Mal hören ist erlaubt.')), hoerteil('B1')] },
+  hoerenLang: { name: 'Hören lang', start: () => ({ art: 'leer' }), punkte: [], inhalt: langteil },
   ergebnis: { name: 'Ergebnis', start: () => ({ art: 'leer' }), punkte: [], inhalt: ergebnis },
 };
+/** Schritte, zu denen die Übung nichts hat, fehlen in der Leiste. Das Training gehört nicht in die Prüfung. */
+const gibt = k => k === 'hoerenA2' ? L().hoeren.some(h => h.niveau === 'A2') : k === 'hoerenLang' ? !!L().lang && modus === 'ueben' : true;
 function ergebnis() {
   const e = auswerten(stand.punkte, L().hoeren), f = stand.fb;
   const vorschau = el('pre.vorschau', feedbacktext(f, x.schueler.titel));
@@ -186,8 +199,8 @@ function male() {
   wurzel.replaceChildren(h, el('nav', { 'aria-label': 'Ablauf' },
     uebungen.length > 1 ? el('select', { 'aria-label': 'Übung', onchange: e => waehle(e.target.value) }, [...new Set(uebungen.map(u => u.schueler.titel))].map(t => el('optgroup', { label: t }, uebungen.filter(u => u.schueler.titel === t).map(u =>
       el('option', { value: u.id, selected: u === x }, `${t}, ${u.schueler.untertitel}`))))) : el('p.titel', x.schueler.titel, el('small', x.schueler.untertitel)),
-    el('ol', Object.entries(SCHRITTE).filter(([k]) => k !== 'hoerenA2' || L().hoeren.some(h => h.niveau === 'A2')).map(([k, v]) => el('li', el(`button${k === schritt ? '.aktiv' : ''}`, { type: 'button', onclick: () => gehe(k), ...(k === schritt && { 'aria-current': 'step' }) }, v.name)))),
-    el('div.modus', [['ueben', 'Üben'], ['pruefung', 'Prüfung']].map(([k, n]) => el('button', { type: 'button', 'aria-pressed': String(modus === k), onclick: () => { modus = k; gehoert = {}; if (k === 'pruefung' && ansicht.text) zeige(zurueck); else male(); } }, n))),
+    el('ol', Object.entries(SCHRITTE).filter(([k]) => gibt(k)).map(([k, v]) => el('li', el(`button${k === schritt ? '.aktiv' : ''}`, { type: 'button', onclick: () => gehe(k), ...(k === schritt && { 'aria-current': 'step' }) }, v.name)))),
+    el('div.modus', [['ueben', 'Üben'], ['pruefung', 'Prüfung']].map(([k, n]) => el('button', { type: 'button', 'aria-pressed': String(modus === k), onclick: () => { modus = k; gehoert = {}; if (!gibt(schritt)) gehe('hoerenB1'); else if (k === 'pruefung' && ansicht.text) zeige(zurueck); else male(); } }, n))),
     el('label.person', 'Kürzel', el('input', { value: kuerzel, maxLength: 12, placeholder: 'z. B. M1', onchange: e => { kuerzel = e.target.value.trim(); localStorage.setItem('fide.kuerzel', JSON.stringify(kuerzel)); gehoert = {}; laden(); male(); } }), el('small', 'Bitte keinen vollen Namen.')),
     knopf('Bewertung löschen', () => { if (confirm(`Punkte und Notizen${kuerzel ? ` von ${kuerzel}` : ''} zu dieser Übung löschen?`)) { stand = leer(); gehoert = {}; offen = null; sichern(); male(); } }, 'leise')),
   el('main.inhalt', el('h2', s.name), tonmeldung && el('p.meldung', { role: 'alert' }, tonmeldung), s.inhalt()),
